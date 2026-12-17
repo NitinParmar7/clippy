@@ -25,25 +25,38 @@ function_map: dict[str, Callable[..., str]] = {
 
 
 def call_function(tool_call, verbose: bool = False) -> dict:
-    function_name = tool_call.function.name
-    function_args = json.loads(tool_call.function.arguments or "{}")
-    if verbose:
-        print(f" - Calling function: {function_name}({function_args})")
-    else:
-        print(f" - Calling function: {function_name}")
+    try:
+        function_name = tool_call.function.name
+        function_args = json.loads(tool_call.function.arguments or "{}")
+        if verbose:
+            print(f" - Calling function: {function_name}({function_args})")
+        else:
+            print(f" - Calling function: {function_name}")
 
-    if function_name not in function_map:
+        if function_name not in function_map:
+            return {
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": f"Error: Unknown function: {function_name}",
+            }
+
+        function_args["working_directory"] = WORKING_DIR
+        result = function_map[function_name](**function_args)
+
         return {
             "role": "tool",
             "tool_call_id": tool_call.id,
-            "content": f"Error: Unknown function: {function_name}",
+            "content": result,
         }
-
-    function_args["working_directory"] = WORKING_DIR
-    result = function_map[function_name](**function_args)
-
-    return {
-        "role": "tool",
-        "tool_call_id": tool_call.id,
-        "content": result,
-    }
+    except json.JSONDecodeError as e:
+        return {
+            "role": "tool",
+            "tool_call_id": tool_call.id,
+            "content": "Error: the arguments weren't valid JSON",
+        }
+    except Exception as e:
+        return {
+            "role": "tool",
+            "tool_call_id": tool_call.id,
+            "content": f"Error: {type(e).__name__}: {e}",
+        }

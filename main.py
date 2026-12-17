@@ -67,7 +67,15 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> str | Non
     for tool_call in message.tool_calls:
         if tool_call.type != "function":
             continue
-        result_message = call_function(tool_call, verbose)
+        result_message = ""
+        try:
+            result_message = call_function(tool_call, verbose)
+        except TypeError as e:
+            result_message = {
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": "the arguments didn't match the function",
+            }
         messages.append(result_message)
         if not result_message.get("content"):
             raise RuntimeError(f"Empty function response for {tool_call.function.name}")
