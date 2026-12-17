@@ -86,10 +86,8 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> str | Non
         messages=messages,
         tools=available_functions,
     )
-    if not response.usage:
-        raise RuntimeError("API response appears to be malformed")
 
-    if verbose:
+    if verbose and response.usage:
         print("Prompt tokens:", response.usage.prompt_tokens)
         print("Response tokens:", response.usage.completion_tokens)
 
