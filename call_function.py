@@ -26,6 +26,13 @@ function_map: dict[str, Callable[..., str]] = {
 
 def call_function(tool_call, verbose: bool = False) -> dict:
     try:
+        if tool_call.type != "function":
+            return {
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": f"Error: tool call type function expected found: {tool_call.type}",
+            }
+
         function_name = tool_call.function.name
         function_args = json.loads(tool_call.function.arguments or "{}")
         if verbose:

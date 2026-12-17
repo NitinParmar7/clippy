@@ -99,8 +99,6 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> str | Non
         return message.content
 
     for tool_call in message.tool_calls:
-        if tool_call.type != "function":
-            continue
         result_message = call_function(tool_call, verbose)
         messages.append(result_message)
         if verbose:

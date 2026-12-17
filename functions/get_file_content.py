@@ -42,4 +42,4 @@ def get_file_content(working_directory: str, file_path: str) -> str:
                 file_content_string = "File is empty"
             return file_content_string
     except Exception as e:  # noqa: BLE001
-        return f"Error: listing files: {e}"
+        return f"Error: getting file content: {e}"
