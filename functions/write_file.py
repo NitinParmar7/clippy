@@ -14,7 +14,7 @@ schema_write_file = {
                 },
                 "content": {
                     "type": "string",
-                    "desciption": "content which needs to be written to file",
+                    "description": "content which needs to be written to file",
                 },
             },
             "required": ["file_path", "content"],
