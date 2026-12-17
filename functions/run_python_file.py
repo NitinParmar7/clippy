@@ -41,6 +41,10 @@ def run_python_file(
             return f'Error: "{file_path}" does not exist or is not a regular file'
         elif not target_file.endswith(".py"):
             return f'Error: "{file_path}" is not a Python file'
+        elif args is not None and not (
+            isinstance(args, list) and all(isinstance(a, str) for a in args)
+        ):
+            return f"Error: expected list of string but found {type(args).__name__}"
         command = ["python", target_file]
         if args:
             command.extend(args)
