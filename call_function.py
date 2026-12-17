@@ -62,7 +62,7 @@ def call_function(tool_call, verbose: bool = False) -> dict:
         return {
             "role": "tool",
             "tool_call_id": tool_call.id,
-            "content": "Error: the arguments weren't valid JSON",
+            "content": f"Error: the arguments weren't valid JSON: {e}",
         }
     except Exception as e:
         return {

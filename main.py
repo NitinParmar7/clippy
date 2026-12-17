@@ -74,6 +74,8 @@ def main() -> None:
         except APIError as e:
             print_error("The provider returned an unexpected error.", e)
             break
+        except RuntimeError as e:
+            print_error(message="Runtime error: ", error=e)
     else:
         print(f"Maximum iterations ({MAX_AGENT_ITERATION}) reached", file=sys.stderr)
 
@@ -91,6 +93,8 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> str | Non
         print("Prompt tokens:", response.usage.prompt_tokens)
         print("Response tokens:", response.usage.completion_tokens)
 
+    if len(response.choices) == 0:
+        raise RuntimeError("Error: Response didn't have any choices")
     message = response.choices[0].message
     messages.append(message)
     if not message.tool_calls:
