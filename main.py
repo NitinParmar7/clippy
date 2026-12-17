@@ -49,43 +49,35 @@ def main() -> None:
     if args.verbose:
         print(f"User prompt: {args.user_prompt}\n")
 
-        for _ in range(MAX_AGENT_ITERATION):
-            try:
-                final_response = generate_content(client, messages, args.verbose)
-                if final_response:
-                    print("Final response:")
-                    print(final_response)
-                    return
-            except (APITimeoutError, APIConnectionError) as e:
-                print_error(
-                    "Can't reach the server. Check your network and try again.", e
-                )
-                break
-            except (RateLimitError, InternalServerError, ConflictError) as e:
-                print_error(
-                    "The provider is busy or having problems. Try again later.", e
-                )
-                break
-            except (AuthenticationError, PermissionDeniedError) as e:
-                print_error("Your API key is missing, invalid, or lacks access.", e)
-                break
-            except NotFoundError as e:
-                print_error(
-                    "Model or URL not found. Check the model name and base URL.", e
-                )
-                break
-            except (BadRequestError, UnprocessableEntityError) as e:
-                print_error("The provider rejected the request as malformed.", e)
-                break
-            except APIError as e:
-                print_error("The provider returned an unexpected error.", e)
-                break
-        else:
-            print(
-                f"Maximum iterations ({MAX_AGENT_ITERATION}) reached", file=sys.stderr
-            )
+    for _ in range(MAX_AGENT_ITERATION):
+        try:
+            final_response = generate_content(client, messages, args.verbose)
+            if final_response:
+                print("Final response:")
+                print(final_response)
+                return
+        except (APITimeoutError, APIConnectionError) as e:
+            print_error("Can't reach the server. Check your network and try again.", e)
+            break
+        except (RateLimitError, InternalServerError, ConflictError) as e:
+            print_error("The provider is busy or having problems. Try again later.", e)
+            break
+        except (AuthenticationError, PermissionDeniedError) as e:
+            print_error("Your API key is missing, invalid, or lacks access.", e)
+            break
+        except NotFoundError as e:
+            print_error("Model or URL not found. Check the model name and base URL.", e)
+            break
+        except (BadRequestError, UnprocessableEntityError) as e:
+            print_error("The provider rejected the request as malformed.", e)
+            break
+        except APIError as e:
+            print_error("The provider returned an unexpected error.", e)
+            break
+    else:
+        print(f"Maximum iterations ({MAX_AGENT_ITERATION}) reached", file=sys.stderr)
 
-        sys.exit(1)
+    sys.exit(1)
 
 
 def generate_content(client: OpenAI, messages: list, verbose: bool) -> str | None:
