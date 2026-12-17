@@ -38,6 +38,8 @@ def get_file_content(working_directory: str, file_path: str) -> str:
                 file_content_string += (
                     f'[...File "{file_path}" truncated at {MAX_CHARS} characters]'
                 )
+            if not file_content_string:
+                file_content_string = "File is empty"
             return file_content_string
     except Exception as e:  # noqa: BLE001
         return f"Error: listing files: {e}"
