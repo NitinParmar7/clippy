@@ -43,10 +43,7 @@ def call_function(tool_call, verbose: bool = False) -> dict:
         function_args["working_directory"] = WORKING_DIR
         result = function_map[function_name](**function_args)
 
-        if result != None:
-            result.strip()
-
-        if not result:
+        if not result or not result.strip():
             result = "No output"
 
         return {

@@ -1,7 +1,28 @@
 import json
 from types import SimpleNamespace
 
+import call_function as cf
 from call_function import call_function
+
+
+def run_fake_tool(return_value):
+    cf.function_map["fake_tool"] = lambda **kwargs: return_value
+    try:
+        return cf.call_function(make_tool_call("fake_tool", "{}"))
+    finally:
+        del cf.function_map["fake_tool"]
+
+
+def test_empty_results_become_no_output() -> None:
+    for value in (None, "", "  \n"):
+        result = run_fake_tool(value)
+        check_valid_answer(result)
+        assert result["content"] == "No output", f"{value!r} -> {result['content']!r}"
+
+
+def test_normal_results_are_not_modified() -> None:
+    result = run_fake_tool("  hi  ")
+    assert result["content"] == "  hi  "
 
 
 def make_tool_call(name: str, arguments: str, call_id: str = "call_1"):
