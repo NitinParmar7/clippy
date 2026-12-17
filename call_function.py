@@ -30,7 +30,7 @@ def call_function(tool_call, verbose: bool = False) -> dict:
             return {
                 "role": "tool",
                 "tool_call_id": tool_call.id,
-                "content": f"Error: tool call type function expected found: {tool_call.type}",
+                "content": f'Error: expected a "function" tool call but got "{tool_call.type}"',
             }
 
         function_name = tool_call.function.name

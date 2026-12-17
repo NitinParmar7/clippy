@@ -14,7 +14,7 @@ schema_run_python_file = {
                     "description": "file which needs to be executed, relative to working directory",
                 },
                 "args": {
-                    "type": "array of string",
+                    "type": "array",
                     "description": "optional arguments python script needs to execute. takes list of string",
                 },
             },
