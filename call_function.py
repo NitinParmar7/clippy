@@ -43,6 +43,9 @@ def call_function(tool_call, verbose: bool = False) -> dict:
         function_args["working_directory"] = WORKING_DIR
         result = function_map[function_name](**function_args)
 
+        if len(result) == 0:
+            result = "No output"
+
         return {
             "role": "tool",
             "tool_call_id": tool_call.id,
